@@ -23,6 +23,7 @@ import sys
 import time
 
 KEEP_DAYS = 30
+LOCK_PORT = 47565  # held on localhost so only one logger runs at a time
 
 
 def _varint(n):
@@ -148,6 +149,13 @@ def main():
     host = args.host or host
     port = args.port or port
     interval = max(10, args.interval)
+
+    lock = socket.socket()  # kept open until the process ends
+    if not args.once:
+        try:
+            lock.bind(("127.0.0.1", LOCK_PORT))
+        except OSError:
+            sys.exit("The status logger is already running.")
 
     state = load(args.output) or {"tracking_since": int(time.time()), "sessions": []}
     print(f"Checking {host}:{port} every {interval}s -> {args.output}", flush=True)
