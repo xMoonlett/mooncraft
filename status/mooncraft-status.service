@@ -1,0 +1,20 @@
+# Starts the MoonCraft status logger on boot (systemd, e.g. Arch Linux).
+#
+# 1. Replace YOUR_USER and both /path/to/... values below.
+# 2. sudo cp mooncraft-status.service /etc/systemd/system/
+# 3. sudo systemctl daemon-reload
+# 4. sudo systemctl enable --now mooncraft-status
+# Logs: journalctl -u mooncraft-status -f
+
+[Unit]
+Description=MoonCraft server status logger
+After=network.target
+
+[Service]
+User=YOUR_USER
+ExecStart=/usr/bin/python3 /path/to/website/status/mc_status_logger.py --server-dir /path/to/MoonCraftServer
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
