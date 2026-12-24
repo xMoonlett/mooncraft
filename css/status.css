@@ -1,0 +1,158 @@
+/* Server status widget. Markup is in stats.html, logic in /js/status.js. */
+.mcs,
+.mcs * {
+    background: none;
+}
+.mcs {
+    max-width: 560px;
+    margin: 25px auto 0;
+    padding: 1rem;
+    text-align: left;
+    background: rgba(28, 28, 28, 0.88);
+    border: 1px solid #d3d3ff;
+    user-select: text;
+}
+.mcs h2 {
+    color: #d3d3ff;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+}
+.mcs-now {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.5rem;
+}
+.mcs-state {
+    font-size: 1.6rem;
+    color: #bbb;
+}
+.mcs-state::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.4em;
+    background: currentColor;
+}
+.mcs[data-state="online"] .mcs-state { color: #8dffb0; }
+.mcs[data-state="offline"] .mcs-state { color: #ff8d9c; }
+.mcs-for,
+.mcs-note,
+.mcs-axis span,
+.mcs-legend,
+.mcs-legend span,
+.mcs td,
+.mcs li,
+.mcs li span {
+    font-weight: normal;
+    font-size: 0.9rem;
+    color: #ddd;
+}
+.mcs-note {
+    margin-top: 0.25rem;
+    color: #aaa;
+}
+.mcs h3 {
+    margin-top: 1.1rem;
+    color: #d3d3ff;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* 24 hour bar: the track is offline time, green blocks are online time */
+.mcs-bar {
+    position: relative;
+    height: 22px;
+    margin-top: 0.4rem;
+    background: #6b2f3a;
+    border: 1px solid #444;
+    overflow: hidden;
+}
+.mcs-bar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 1px;
+}
+.mcs-bar .on { background: #8dffb0; }
+.mcs-bar .untracked { background: #2a2a2a; }
+.mcs-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.2rem;
+}
+.mcs-axis span,
+.mcs-legend,
+.mcs-legend span {
+    font-size: 0.75rem;
+    color: #aaa;
+}
+.mcs-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.3rem;
+}
+.mcs-legend b {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.35em;
+    border: 1px solid #444;
+}
+.mcs-legend .on { background: #8dffb0; }
+.mcs-legend .off { background: #6b2f3a; }
+.mcs-legend .untracked { background: #2a2a2a; }
+
+.mcs table {
+    width: 100%;
+    margin-top: 0.4rem;
+    border-collapse: collapse;
+}
+.mcs th {
+    font-size: 0.75rem;
+    color: #aaa;
+    text-align: right;
+    padding: 0.2rem 0.4rem;
+    border-bottom: 1px solid #444;
+}
+.mcs td {
+    text-align: right;
+    padding: 0.25rem 0.4rem;
+    font-variant-numeric: tabular-nums;
+}
+.mcs th:first-child,
+.mcs td:first-child {
+    text-align: left;
+    padding-left: 0;
+}
+.mcs td.pct {
+    font-weight: bold;
+    color: white;
+}
+
+.mcs ul {
+    list-style: none;
+    margin-top: 0.3rem;
+}
+.mcs li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    padding: 0.25rem 0;
+    border-top: 1px solid #333;
+    font-variant-numeric: tabular-nums;
+}
+.mcs li:first-child { border-top: none; }
+.mcs li .what {
+    width: 4.2em;
+    font-weight: bold;
+}
+.mcs li .what.on { color: #8dffb0; }
+.mcs li .what.off { color: #ff8d9c; }
+.mcs li .when { flex: 1; }
+.mcs li .len { color: #aaa; }

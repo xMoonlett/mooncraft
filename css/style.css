@@ -126,3 +126,13 @@ footer {
 footer p {
     margin: 0;
 }
+
+@media (max-width: 480px) {
+    header {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .hnav ul {
+        gap: 0;
+    }
+}
