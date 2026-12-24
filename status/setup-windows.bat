@@ -33,7 +33,9 @@ echo.
 "%PY%" "%LOGGER%" --init-key --key-file "%KEYFILE%"
 if errorlevel 1 goto failed
 echo.
-echo After saving it, redeploy the site in Cloudflare, then come back here.
+echo After saving it, merge the pull request on GitHub so Cloudflare makes a new deployment.
+echo If it is already merged, push any change to main instead.
+echo Wait for that deployment to finish, then come back here.
 pause
 
 :tryupload
@@ -48,7 +50,7 @@ goto tryupload
 
 :install
 rem Stop a logger left running by an earlier setup
-powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='pythonw.exe'\" | Where-Object { $_.CommandLine -like '*mc_status_logger.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'pythonw%%'\" | Where-Object { $_.CommandLine -like '*mc_status_logger.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
 >"%STARTUP%" echo @start "" "%PYW%" "%LOGGER%" --server-dir "%SERVER%" --upload "%URL%" --key-file "%KEYFILE%"
 if not exist "%STARTUP%" goto failed
 start "" "%PYW%" "%LOGGER%" --server-dir "%SERVER%" --upload "%URL%" --key-file "%KEYFILE%"
