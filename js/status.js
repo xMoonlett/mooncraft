@@ -1,8 +1,8 @@
-// Server status widget. Reads /status/status.json, written by
+// Server status widget. Reads /api/status, which gets its data from
 // status/mc_status_logger.py. Anything not inside an online session is
 // offline, including time when the logger (or the whole PC) wasn't running.
 (function () {
-    var URL = '/status/status.json';
+    var URL = '/api/status';
     var root = document.getElementById('mc-status');
     if (!root) return;
     var $ = function (sel) { return root.querySelector(sel); };

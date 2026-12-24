@@ -2,8 +2,8 @@
 """MoonCraft status logger.
 
 Pings a Minecraft server once a minute and writes status.json (next to this
-script by default) with up to 30 days of online sessions. The website widget
-reads that file. Any time not covered by a session counts as offline, so time
+script by default) with up to 30 days of online sessions. With --upload it also
+sends that to the website, which is what the stats page shows. Any time not covered by a session counts as offline, so time
 when the PC is off or this script isn't running shows up as offline too.
 
 No player names or counts are ever written. Python 3.8+, standard library only.
@@ -17,13 +17,17 @@ Usage:
 import argparse
 import json
 import os
+import secrets
 import socket
 import struct
 import sys
 import time
+import urllib.error
+import urllib.request
 
 KEEP_DAYS = 30
 LOCK_PORT = 47565  # held on localhost so only one logger runs at a time
+UPLOAD_EVERY = 120  # seconds; Cloudflare's free plan allows 1000 KV writes a day
 
 
 def _varint(n):
@@ -130,6 +134,44 @@ def record(state, online, now, interval):
     }
 
 
+def init_key(path):
+    """Create the upload key if there isn't one yet, and return it."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            key = f.read().strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    key = secrets.token_urlsafe(32)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(key)
+    return key
+
+
+def upload(url, key, data):
+    """Send the status to the website. Returns None if it worked, else why not."""
+    body = dict(data, interval=max(data["interval"], UPLOAD_EVERY))
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": "Bearer " + key,
+        "Content-Type": "application/json",
+        "User-Agent": "MoonCraftStatus/1.0",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=15) as res:
+            if json.loads(res.read()).get("ok") is True:
+                return None
+            return "unexpected answer from the website"
+    except urllib.error.HTTPError as e:
+        try:
+            return f"{e.code} {json.loads(e.read())['error']}"
+        except (ValueError, KeyError, TypeError, OSError):
+            return f"HTTP {e.code}"
+    except (OSError, ValueError, AttributeError) as e:
+        return str(e) if isinstance(e, OSError) else "the website has no /api/status yet"
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -140,7 +182,16 @@ def main():
     ap.add_argument("--output", default=os.path.join(here, "status.json"), help="where to write status.json")
     ap.add_argument("--tcp-only", action="store_true", help="only check that the port accepts connections")
     ap.add_argument("--once", action="store_true", help="check once and exit")
+    ap.add_argument("--upload", metavar="URL", help="also send the status to this address")
+    ap.add_argument("--key-file", help="file holding the upload key")
+    ap.add_argument("--init-key", action="store_true", help="create the upload key if needed, print it and exit")
     args = ap.parse_args()
+    if (args.upload or args.init_key) and not args.key_file:
+        ap.error("--key-file is required")
+    if args.init_key:
+        print(init_key(args.key_file))
+        return
+    key = init_key(args.key_file) if args.upload else None
 
     host, port, tcp_only = "127.0.0.1", 25565, args.tcp_only
     if args.server_dir:
@@ -161,16 +212,30 @@ def main():
     print(f"Checking {host}:{port} every {interval}s -> {args.output}", flush=True)
 
     last = None
+    last_upload = 0
     while True:
         online = is_online(host, port, tcp_only=tcp_only)
         now = int(time.time())
+        data = record(state, online, now, interval)
         try:
-            save(args.output, record(state, online, now, interval))
+            save(args.output, data)
         except OSError as e:
             print(f"could not write {args.output}: {e}", file=sys.stderr, flush=True)
-        if online != last:
+        changed = online != last
+        if changed:
             print(time.strftime("%Y-%m-%d %H:%M:%S"), "ONLINE" if online else "OFFLINE", flush=True)
             last = online
+        # -5 so a check landing a moment early doesn't skip its turn
+        if args.upload and (changed or time.time() - last_upload >= UPLOAD_EVERY - 5):
+            error = upload(args.upload, key, data)
+            if error:
+                print(f"Upload failed: {error}", file=sys.stderr, flush=True)
+                if args.once:
+                    sys.exit(1)
+            else:
+                last_upload = time.time()
+                if args.once:
+                    print("Upload worked.", flush=True)
         if args.once:
             return
         time.sleep(interval)

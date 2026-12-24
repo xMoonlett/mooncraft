@@ -1,2 +1,4 @@
 status/status.json
 status/status.json.tmp
+.wrangler/
+__pycache__/
