@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="../img/mooncraft.png">
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/status.css">
     <title>MoonCraft</title>
 
     <style>
@@ -67,13 +66,6 @@
         footer {
             background: #1c1c1c !important;
         }
-
-        /* keep the footer below the content when the page is taller than the screen */
-        body {
-            position: relative;
-            min-height: 100vh;
-            padding-bottom: 5rem;
-        }
     </style>
 </head>
 
@@ -90,6 +82,7 @@
                     <li><a href="https://moonlett.com/">Moonlett</a></li>
                     <li><a href="https://discord.moonlett.com/">Discord</a></li>
                     <li><a href="https://craft.moonlett.com/">Wiki</a></li>
+                    <li><a href="/stats.html">Stats</a></li>
                 </ul>
             </nav>
         </div>
@@ -103,44 +96,11 @@
             <h2>~MoonCraft~</h2>
             <p>New Minecraft Server Coming uhh... </p>
         </div>
-
-        <section class="mcs" id="mc-status" aria-live="polite">
-            <h2>Server Status</h2>
-            <div class="mcs-now">
-                <span class="mcs-state">Checking...</span>
-                <span class="mcs-for"></span>
-            </div>
-            <p class="mcs-note"></p>
-
-            <div class="mcs-details" hidden>
-                <h3>Last 24 hours</h3>
-                <div class="mcs-bar"></div>
-                <div class="mcs-axis"><span>24h ago</span><span>18h</span><span>12h</span><span>6h</span><span>now</span></div>
-                <div class="mcs-legend">
-                    <span><b class="on"></b>Online</span>
-                    <span><b class="off"></b>Offline</span>
-                    <span><b class="untracked"></b>Not tracked yet</span>
-                </div>
-
-                <h3>Uptime</h3>
-                <table>
-                    <thead>
-                        <tr><th>Period</th><th>Uptime</th><th>Online</th><th>Offline</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-
-                <h3>Recent History</h3>
-                <ul></ul>
-            </div>
-        </section>
     </main>
 
     <footer>
         <p style="background: #1c1c1c;">MoonCraft Creation Date: July 22nd 2025</p>
     </footer>
-
-    <script src="/js/status.js"></script>
 </body>
 
 </html>

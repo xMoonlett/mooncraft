@@ -1,4 +1,4 @@
-/* Server status widget. Markup is in index.html, logic in /js/status.js. */
+/* Server status widget. Markup is in stats.html, logic in /js/status.js. */
 .mcs,
 .mcs * {
     background: none;
